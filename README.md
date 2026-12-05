@@ -35,6 +35,7 @@ npx vercel dev
 
 ## Notes
 
-- Free OpenRouter model names change. Edit `OPENROUTER_MODELS` rather than the code.
+- Free model names churn, so the API asks OpenRouter for the current `:free` models (cached 1h). Pin your own with `OPENROUTER_MODELS`.
+- OpenRouter limits free models per account (reported as about 50 requests a day, about 1,000 once you have bought $10 of credit). A public site can burn through that fast.
 - The rate limit in `api/roast.js` is per instance. Use Upstash or Vercel KV for a strict one.
 - Unlisted titles are never shown by name; only a built-in list of well-known series is.

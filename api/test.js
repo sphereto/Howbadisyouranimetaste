@@ -1,6 +1,6 @@
 // Hidden key tester. Disabled (404) unless ADMIN_TOKEN is set. Never returns the key.
 const crypto = require("crypto");
-const { MODELS } = require("./_shared");
+const { getModels } = require("./_shared");
 
 const same = (a, b) => {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
@@ -25,19 +25,20 @@ module.exports = async (req, res) => {
     out.account = { status: r.status, ok: r.ok, label: d.label ?? null, usage: d.usage ?? null, limit: d.limit ?? null, freeTier: d.is_free_tier ?? null };
   } catch (e) { out.account = { ok: false, error: String(e.message || e).slice(0, 120) }; }
 
-  for (const model of MODELS) {
+  out.tried = await getModels();
+  for (const model of out.tried) {
     const t0 = Date.now();
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "The Watch Issue (test)" },
-        body: JSON.stringify({ model, max_tokens: 12, messages: [{ role: "user", content: "reply with the single word ok" }] }),
+        body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: "user", content: "reply with the single word ok" }] }),
         signal: AbortSignal.timeout(20000)
       });
       const j = await r.json().catch(() => ({}));
       out.models.push({
-        model, status: r.status, ok: r.ok && !!j.choices?.[0]?.message?.content, ms: Date.now() - t0,
-        reply: String(j.choices?.[0]?.message?.content || "").slice(0, 40),
+        model, status: r.status, ok: r.ok && !!j.choices?.[0], ms: Date.now() - t0,
+        reply: String(j.choices?.[0]?.message?.content || "(thinking only, no text yet)").slice(0, 40),
         error: r.ok ? null : String(j.error?.message || "request failed").slice(0, 120)
       });
     } catch (e) {

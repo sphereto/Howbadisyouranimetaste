@@ -2,7 +2,7 @@
 // Env vars: OPENROUTER_API_KEY (required), OPENROUTER_MODELS (optional, comma separated),
 //           ALLOWED_ORIGIN (optional, e.g. https://your-app.vercel.app), RATE_MAX (optional, default 8 per 10 min per IP)
 
-const { MODELS } = require("./_shared");
+const { getModels } = require("./_shared");
 
 const PERSONA = "You are a dry, tired, very online manga and anime critic. You have read and watched everything, you are not impressed, and you write like a person typing in a group chat at 2am, not like a brand. You are funny because you notice small true specific things and say them flatly, then twist the knife.";
 
@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ code: "bad_request" });
 
   let last = "failed";
-  for (const model of MODELS) {
+  for (const model of await getModels()) {
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
           "X-Title": "The Watch Issue"
         },
         body: JSON.stringify({
-          model, temperature: 1, max_tokens: 1000,
+          model, temperature: 1, max_tokens: 2000,
           messages: [{ role: "system", content: PERSONA }, { role: "user", content: prompt }]
         })
       });
