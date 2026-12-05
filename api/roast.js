@@ -2,9 +2,7 @@
 // Env vars: OPENROUTER_API_KEY (required), OPENROUTER_MODELS (optional, comma separated),
 //           ALLOWED_ORIGIN (optional, e.g. https://your-app.vercel.app), RATE_MAX (optional, default 8 per 10 min per IP)
 
-const MODELS = (process.env.OPENROUTER_MODELS ||
-  "openrouter/free,meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free")
-  .split(",").map(s => s.trim()).filter(Boolean);
+const { MODELS } = require("./_shared");
 
 const PERSONA = "You are a dry, tired, very online manga and anime critic. You have read and watched everything, you are not impressed, and you write like a person typing in a group chat at 2am, not like a brand. You are funny because you notice small true specific things and say them flatly, then twist the knife.";
 

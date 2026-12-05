@@ -8,10 +8,12 @@ Export your list from MAL, drop in the `.xml.gz`, pick manga, anime or both, ans
 
 ```
 index.html            the whole app
+key-test.html         hidden page that tests the API key
 api/roast.js          Vercel function, holds the OpenRouter key
-vercel.json           function timeout
+api/test.js           key tester behind ADMIN_TOKEN
+vercel.json           function timeouts, noindex header
 scripts/check.js      syntax check used by CI
-.github/workflows/    ci.yml, deploy.yml (optional)
+.github/workflows/    ci.yml
 ```
 
 ## Deploy
@@ -20,7 +22,9 @@ scripts/check.js      syntax check used by CI
 2. Add `OPENROUTER_API_KEY` in Project Settings, Environment Variables (see `.env.example` for optional ones).
 3. Deploy.
 
-Using `deploy.yml` instead of Vercel's Git integration? Add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as repo secrets.
+## Test your key
+
+Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token. It checks the key against OpenRouter and sends a tiny request to each model. Without `ADMIN_TOKEN` the endpoint returns 404. The page is unlinked and `noindex`, not secret by itself; the token is the lock.
 
 ## Develop
 
