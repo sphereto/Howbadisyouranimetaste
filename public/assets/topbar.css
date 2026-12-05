@@ -1,0 +1,11 @@
+/* slim dark bar above the app. Keep it dark and quiet in every theme. */
+:root{--bar:#0b0c0e}
+body{display:flex;flex-direction:column}
+body #app{flex:1;min-height:0;height:auto}
+.site-bar{position:relative;z-index:30;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:28px;background:var(--bar);border-bottom:1px solid #23252b;color:#a9abb3;font:500 12px/1 var(--font,system-ui,sans-serif);text-transform:none;letter-spacing:.01em}
+.site-bar a{color:inherit;text-decoration:none}
+.site-bar span a{color:#f4f3f0;font-weight:600}
+.site-bar a:hover{color:#fff}
+.site-bar a:focus-visible{outline:2px solid #f4f3f0;outline-offset:3px;border-radius:3px}
+.site-bar .gh{display:inline-flex}
+.site-bar svg{width:14px;height:14px;fill:currentColor}

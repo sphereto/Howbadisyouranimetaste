@@ -1,10 +1,24 @@
 {
   "name": "watch-issue",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Satirical AI roast of your MyAnimeList manga and anime exports",
   "scripts": {
-    "check": "node scripts/check.js"
+    "build": "esbuild src/app.ts --bundle --format=iife --target=es2022 --minify --outfile=public/assets/app.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "check": "tsx scripts/check.ts",
+    "gen": "tsx scripts/gen-sample-prompt.ts",
+    "ci": "npm run typecheck && npm run check && npm test && npm run build"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
 }
