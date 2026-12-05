@@ -1,6 +1,7 @@
 // Hidden key tester. Disabled (404) unless ADMIN_TOKEN is set. Never returns the key.
 const crypto = require("crypto");
-const { getModels } = require("./_shared");
+const { getModels, runRoast } = require("./_shared");
+const SAMPLE_PROMPT = require("./_sample-prompt");
 
 const same = (a, b) => {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
@@ -15,6 +16,14 @@ module.exports = async (req, res) => {
     return res.status(401).json({ code: "unauthorized" });
 
   const key = process.env.OPENROUTER_API_KEY;
+  if (req.body && req.body.dryRun) {
+    // Runs the real roast code path (timeouts, fallbacks, JSON checks) on a snapshot prompt.
+    if (!key) return res.status(200).json({ keySet: false });
+    const r = await runRoast(SAMPLE_PROMPT);
+    return res.status(200).json({ dryRun: true, ok: r.ok, code: r.code || null, ms: r.ms, attempts: r.attempts,
+      title: r.ok ? String(r.data.title || "").slice(0, 80) : null,
+      body: r.ok ? r.data.body.map(x => String(x).slice(0, 400)) : null });
+  }
   const out = { keySet: !!key, keyTail: key ? "..." + key.slice(-4) : null, account: null, models: [] };
   if (!key) return res.status(200).json(out);
 

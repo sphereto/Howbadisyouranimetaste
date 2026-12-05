@@ -587,7 +587,7 @@ async function writeUp(id){
         if(!r||!Array.isArray(r.body)||r.body.length<2||!Array.isArray(r.grades))throw{code:"invalid_json"};
         const picks=(Array.isArray(r.picks)?r.picks:[]).filter(p=>p&&D.planned.some(x=>x.k&&x.t===p.title)).slice(0,3).map(p=>({title:p.title,reason:String(p.reason||"").slice(0,90)}));
         out={source:"ai",title:String(r.title||"The verdict").slice(0,50),body:[String(r.body[0]),String(r.body[1])],grades:r.grades,picks};
-      }catch(e){why={rate_limited:"too many roasts right now. give it a minute.",invalid_json:"the model rambled instead of answering.",failed:"the ai is down for a second."}[e?.code]||"the ai did not answer."}
+      }catch(e){why={rate_limited:"too many roasts right now. give it a minute.",invalid_json:"the model rambled instead of answering.",failed:"the ai is down for a second.",timeout:"the models took too long."}[e?.code]||"the ai did not answer.";if(e?.detail)why+=" ("+e.detail+")"}
     }else why="no ai connected yet. add an openrouter key to get the real roast.";
     alive(id);
     verdict=out||{...backup(),why};drawBar();
@@ -739,9 +739,16 @@ SECOND THOUGHTS: in each paragraph include exactly two second thoughts written a
 Reply with only JSON: {"title":"a hyphenated verdict of 3 to 6 words ending in the word bad, like backlog-hoarding-isekai-apologist bad","body":["first paragraph, 40 to 55 words, the titles and characters","second paragraph, 40 to 55 words, their habits and answers, ending with a savage bit of ${v.advice} advice"],"grades":[{"name":"Finishing","grade":"F","reason":"under 10 words"},{"name":"Variety","grade":"","reason":""},{"name":"Patience","grade":"","reason":""},{"name":"Restraint","grade":"","reason":""}],"picks":[{"title":"exactly from planToRead","reason":"under 12 words"}]} with up to 3 picks, none if planToRead is empty.
 FACTS: ${JSON.stringify(facts())}`}
 async function askModel(prompt){
-  let res;try{res=await fetch(AI_CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})})}catch{throw{code:"failed"}}
-  const j=await res.json().catch(()=>({}));
-  if(!res.ok||!j.data)throw{code:j.code||(res.status===429?"rate_limited":"failed")};
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),58000);
+  let res;
+  try{res=await fetch(AI_CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt}),signal:ctl.signal})}
+  catch(e){throw e?.name==="AbortError"?{code:"timeout",detail:"no answer after 58 seconds"}:{code:"failed",detail:"could not reach the server"}}
+  finally{clearTimeout(timer)}
+  const j=await res.json().catch(()=>null);
+  if(!res.ok||!j?.data){
+    if(j?.attempts)console.warn("roast attempts",j.attempts);
+    throw{code:j?.code||(res.status===504?"timeout":res.status===429?"rate_limited":"failed"),detail:j?.detail||`server answered ${res.status}`};
+  }
   return j.data;
 }
 async function getAI(){return{json:askModel}}

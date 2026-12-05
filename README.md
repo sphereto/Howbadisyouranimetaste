@@ -24,7 +24,7 @@ scripts/check.js      syntax check used by CI
 
 ## Test your key
 
-Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token. It checks the key against OpenRouter and sends a tiny request to each model. Without `ADMIN_TOKEN` the endpoint returns 404. The page is unlinked and `noindex`, not secret by itself; the token is the lock.
+Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token. It checks the key against OpenRouter and sends a tiny request to each model. "Dry-run a real roast" runs the actual roast code path on a sample prompt and shows per-model timing and errors. Without `ADMIN_TOKEN` the endpoint returns 404. The page is unlinked and `noindex`, not secret by itself; the token is the lock.
 
 ## Develop
 

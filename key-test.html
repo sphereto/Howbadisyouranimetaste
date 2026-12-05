@@ -13,6 +13,7 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
 h1{font-size:1.2rem;margin:0}
 input,button{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
 button{background:var(--fg);color:var(--bg);font-weight:700;cursor:pointer}
+#dry{background:var(--panel);color:var(--fg)}
 button:disabled{opacity:.5}
 #out{display:flex;flex-direction:column;gap:8px;font-size:14px}
 .row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
@@ -25,6 +26,7 @@ button:disabled{opacity:.5}
   <h1>key test</h1>
   <input id="tok" type="password" placeholder="admin token" autocomplete="off">
   <button id="go">run test</button>
+  <button id="dry">dry-run a real roast</button>
   <div id="out" role="status"></div>
 </main>
 <script>
@@ -32,8 +34,25 @@ const out=document.getElementById("out"),go=document.getElementById("go");
 const row=(l,r,good,sub)=>{const d=document.createElement("div");d.className="row";const a=document.createElement("div"),b=document.createElement("b");
   a.textContent=l;if(sub){const s=document.createElement("small");s.textContent=sub;a.append(s)}
   b.textContent=r;b.className=good?"ok":"bad";d.append(a,b);out.append(d)};
+const dry=document.getElementById("dry");
+dry.onclick=async()=>{
+  out.textContent="";dry.disabled=go.disabled=true;row("roasting","the real code path, up to 50 seconds",true);
+  try{
+    const res=await fetch("/api/test",{method:"POST",headers:{"content-type":"application/json","x-admin-token":document.getElementById("tok").value},body:JSON.stringify({dryRun:true})});
+    out.textContent="";
+    if(res.status===404)return row("disabled","set ADMIN_TOKEN on the server",false);
+    if(res.status===401)return row("rejected","wrong admin token",false);
+    if(res.status>=500)return row("server error",res.status+" (the function itself timed out or crashed, check Vercel Logs)",false);
+    const j=await res.json();
+    if(j.keySet===false)return row("OPENROUTER_API_KEY","missing",false);
+    row("roast",j.ok?"worked in "+j.ms+" ms":"failed: "+j.code+" after "+j.ms+" ms",j.ok);
+    for(const a of j.attempts)row(a.model,a.ok?a.ms+" ms":a.error,!!a.ok,a.ok?"status 200":"status "+a.status+" · "+a.ms+" ms");
+    if(j.ok){row("title",j.title,true);for(const p of j.body)row("paragraph",p,true)}
+  }catch(e){out.textContent="";row("error","could not reach /api/test",false)}
+  finally{dry.disabled=go.disabled=false}
+};
 go.onclick=async()=>{
-  out.textContent="";go.disabled=true;row("testing","this can take up to a minute",true);
+  out.textContent="";dry.disabled=go.disabled=true;row("testing","this can take up to a minute",true);
   try{
     const res=await fetch("/api/test",{method:"POST",headers:{"x-admin-token":document.getElementById("tok").value}});
     out.textContent="";
@@ -44,7 +63,7 @@ go.onclick=async()=>{
     if(j.account){const a=j.account;row("account",a.ok?"valid":"failed "+(a.status||a.error||""),a.ok,a.ok?[a.label,a.freeTier?"free tier":null,a.usage!=null?"usage "+a.usage:null,a.limit!=null?"limit "+a.limit:null].filter(Boolean).join(" · "):"")}
     for(const m of j.models)row(m.model,m.ok?m.ms+" ms":"fail "+m.status,m.ok,m.ok?"replied: "+m.reply:m.error);
   }catch(e){out.textContent="";row("error","could not reach /api/test",false)}
-  finally{go.disabled=false}
+  finally{dry.disabled=go.disabled=false}
 };
 </script>
 </body>
