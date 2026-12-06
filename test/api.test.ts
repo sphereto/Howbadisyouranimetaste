@@ -21,7 +21,7 @@ const mock = (byModel: Record<string, (i: RequestInit) => unknown>) => {
 };
 const res = () => { const r = { code: 0, body: undefined as any, setHeader() {}, status(c: number) { r.code = c; return r; }, json(b: unknown) { r.body = b; } }; return r as typeof r & Res; };
 const req = (body: unknown, headers: Req["headers"] = {}, method = "POST"): Req => ({ method, headers, body });
-const P = "This is a clearly labelled 16+ satirical comedy roast ... FACTS: {}";
+const P = "This is a clearly labelled satirical comedy roast ... FACTS: {}";
 
 beforeEach(() => Object.assign(process.env, { OPENROUTER_API_KEY: "sk-x", OPENROUTER_MODELS: "a/hang,b/think,c/junk,d/good", ROAST_MODEL_TIMEOUT_MS: "250", ROAST_BUDGET_MS: "5000", ADMIN_TOKEN: "abc" }));
 afterEach(() => { globalThis.fetch = realFetch; process.env = { ...env }; });

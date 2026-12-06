@@ -14,7 +14,7 @@ h1 span{color:var(--fg)}
 .pills button[aria-pressed=true]{background:#000;color:#fff}
 .iconbtn{border-radius:0;border:2px solid #000;background:#fff}
 #bar i,#loader i{border-radius:0;background:#e4e4e0}
-#gate,#loader{background:#fff}
+#loader{background:#fff}
 dialog{border:2px solid #000;border-radius:0;background:#fff;color:#141413;box-shadow:6px 6px 0 #000}
 dialog::backdrop{background:rgba(20,20,19,.45)}
 .scan,.fmk>div{border:2px solid #000;border-radius:0;background:#fff;box-shadow:4px 4px 0 #000}
@@ -56,5 +56,19 @@ dialog::backdrop{background:rgba(20,20,19,.45)}
 header .tools{margin-left:auto}
 #visual.in,#words.in{animation:fadein .4s ease both}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.playing .site-bar{display:none}
 @media(prefers-reduced-motion:reduce){#visual.in,#words.in{animation:none}#chat,.body2{scroll-behavior:auto}}
+/* v6: bookshelf on the landing page */
+#landing{padding-bottom:clamp(180px,32vh,260px)}
+.shelf{overflow-x:clip;position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.spines{list-style:none;margin:0;padding:0 12px 0 4px;display:flex;align-items:flex-end;justify-content:center;gap:5px;max-width:100%}
+.board{display:block;width:min(100%,780px);height:14px;background:#141413;box-shadow:0 8px 0 rgba(20,20,19,.14)}
+.spine{--k:1;position:relative;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));border:2px solid #141413;border-bottom:0;background:#fff;color:#141413}
+.spine span{writing-mode:vertical-rl;font:700 11px var(--font);letter-spacing:.14em;text-transform:none}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;border-top:2px solid currentColor}
+.spine::before{top:12px}.spine::after{bottom:12px}
+.spine.dark{background:#141413;color:#fff}
+.spine.hatch{background:repeating-linear-gradient(135deg,#fff 0 6px,#e4e4e0 6px 8px)}
+.spine.lean{transform:rotate(7deg);transform-origin:bottom left;margin-left:8px}
+.spine img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spine:has(img)::before,.spine:has(img)::after{display:none}
+@media(max-width:560px){.spine{--k:.68}}

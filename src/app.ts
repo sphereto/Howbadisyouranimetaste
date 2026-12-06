@@ -10,6 +10,7 @@ import { VOCAB } from "./lib/vocab";
 import { buildPrompt, backup, stuckOn } from "./lib/prompt";
 import { normalizeRoast, whyFrom } from "./lib/verdict";
 import { askModel } from "./lib/ai";
+import { spinesHTML } from "./lib/spines";
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -359,7 +360,7 @@ function render(animate=true){
   drawBar();chrome();
   const quiet=e=>{if(e!==STOP)console.error(e)};
   rawMode=false;
-  if(s.id==="start")intro(run).catch(quiet);
+  if(s.id==="start"&&entered)intro(run).catch(quiet);
   if(s.id==="chat")interview(run).catch(quiet);
   if(s.id==="judge")writeUp(run).catch(quiet);
   if(!animate)return;
@@ -422,11 +423,11 @@ addEventListener("touchstart",e=>{const t=e.touches[0];sx=e.touches.length>1||e.
 addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(t.clientY-sy)*2&&(dx>0||timed()))step(dx<0?1:-1);sx=null},{passive:true});
 
 /* ---------- age gate (self-declared, remembered for this tab only) ---------- */
-const tab={get(){try{return sessionStorage.getItem("age")}catch{return null}},set(v){try{sessionStorage.setItem("age",v)}catch{}}};
-let passed=tab.get()==="ok";
-if(!passed){$("#landing").hidden=false;$("#app").inert=true}
-$("#find").onclick=()=>{$("#landing").hidden=true;$("#gate").hidden=false;$("#adult").focus({preventScroll:true})};
-$("#adult").onclick=e=>{e.stopPropagation();passed=true;tab.set("ok");$("#gate").hidden=true;$("#app").inert=false;$('[data-act="play"]')?.focus({preventScroll:true})};
+const tab={get(){try{return sessionStorage.getItem("seen")}catch{return null}},set(v){try{sessionStorage.setItem("seen",v)}catch{}}};
+let entered=tab.get()==="ok";
+$("#spines").innerHTML=spinesHTML();
+if(!entered){$("#landing").hidden=false;$("#app").inert=true}
+$("#find").onclick=()=>{entered=true;tab.set("ok");$("#landing").hidden=true;$("#app").inert=false;intro(run).catch(e=>{if(e!==STOP)console.error(e)})};
 
 /* ---------- loading ---------- */
 (()=>{
@@ -437,7 +438,7 @@ $("#adult").onclick=e=>{e.stopPropagation();passed=true;tab.set("ok");$("#gate")
     const target=Math.min((performance.now()-t0)/1400,loaded?1:.9);shown+=(target-shown)*.14;if(target===1&&shown>.995)shown=1;
     $("#load").style.transform=`scaleX(${shown})`;
     if(shown<1)return requestAnimationFrame(frame);
-    const i=S.findIndex(s=>"#"+s.id===location.hash&&D&&!s.need&&(!s.ok||s.ok()));requestAnimationFrame(moveGallery);go(passed?Math.max(0,i):0);$("#loader").classList.add("done");requestAnimationFrame(tick);
+    const i=S.findIndex(s=>"#"+s.id===location.hash&&D&&!s.need&&(!s.ok||s.ok()));requestAnimationFrame(moveGallery);go(entered?Math.max(0,i):0);$("#loader").classList.add("done");requestAnimationFrame(tick);
   };
   requestAnimationFrame(frame);
 })();

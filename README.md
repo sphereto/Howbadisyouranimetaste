@@ -44,6 +44,10 @@ If a test says the sample prompt is out of date, run `npm run gen`.
 
 Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token. It checks the key against OpenRouter and sends a tiny request to each model. "Dry-run a real roast" runs the actual roast code path on a sample prompt and shows per-model timing and errors. Without `ADMIN_TOKEN` the endpoint returns 404. The page is unlinked and `noindex`; the token is the lock.
 
+## Bookshelf spines
+
+The landing page shows a shelf of placeholder spines. To use real covers, put the images in `public/spines/` and add `src: "/spines/your-file.jpg"` to an entry in `src/lib/spines.ts` (tall, narrow images work best). Only use art you have the rights to.
+
 ## Notes
 
 - Free model names churn, so the API asks OpenRouter for the current `:free` models (cached 1h). Pin your own with `OPENROUTER_MODELS`.
