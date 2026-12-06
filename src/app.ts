@@ -36,7 +36,7 @@ const persist=()=>saved.set({lists:LISTS,sample:sampleOn,mode:MODE});
 {const s=saved.get();if(s?.lists){LISTS=s.lists;sampleOn=!!s.sample;MODE=s.mode||MODE;rebuild()}}
 /* ---------- house voice: lowercase, no punctuation ---------- */
 const clean=n=>{
-  if(n.nodeType===3){if(n.parentElement?.closest(".addr,.site-bar,#landing,script,style"))return;const t=plain(n.data);if(t!==n.data)n.data=t}
+  if(n.nodeType===3){if(n.parentElement?.closest(".addr,.site-bar,#landing,[data-raw],script,style"))return;const t=plain(n.data);if(t!==n.data)n.data=t}
   else n.childNodes?.forEach(clean);
 };
 new MutationObserver(ms=>ms.forEach(m=>m.type==="characterData"?clean(m.target):m.addedNodes.forEach(clean))).observe(document.body,{subtree:true,childList:true,characterData:true});
@@ -80,13 +80,13 @@ function moveGallery(now){
 }
 
 /* ---------- typewriter ---------- */
-let run=0,hurry=false;
+let run=0,hurry=false,rawMode=false; /* rawMode: the intro chat keeps capitals and punctuation, as designed */
 const STOP=Symbol("stop");
 const alive=id=>{if(id!==run)throw STOP};
 async function wait(ms,id){let left=still?ms*.4:ms;while(left>0){const t=Math.min(50,left);await new Promise(r=>setTimeout(r,t));alive(id);if(!document.hidden&&!$("dialog[open]"))left-=hurry?t*4:t}}
 const NEAR={a:"s",e:"r",i:"o",o:"p",n:"m",t:"y",s:"d",r:"t",l:"k",u:"i"};
 async function type(el,text,id,speed=24){
-  const final=settle(text);$("#sr").textContent=final;
+  const raw=!!el.dataset.raw,P=raw?(s=>String(s)):plain,final=raw?String(text).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"$2"):settle(text);$("#sr").textContent=final;
   if(still){el.textContent=final;return}
   el.classList.add("typing");const box=el.closest("#chat,.body2")||el.parentElement;
   let out="",fi=0,slips=0;
@@ -101,17 +101,17 @@ async function type(el,text,id,speed=24){
   for(const part of String(text).split(/(\{[^{}|]*\|[^{}|]*\})/)){
     if(hurry)break;
     const swap=part.match(/^\{([^{}|]*)\|([^{}|]*)\}$/);
-    if(!swap){await write(plain(part));continue}
-    const harsh=plain(swap[1]);
+    if(!swap){await write(P(part));continue}
+    const harsh=P(swap[1]);
     await write(harsh,false);if(hurry)break;
-    await wait(520,id);await erase(harsh.length);await wait(240,id);await write(plain(swap[2]));
+    await wait(520,id);await erase(harsh.length);await wait(240,id);await write(P(swap[2]));
   }
   el.textContent=final;el.classList.remove("typing");follow();
 }
-function put(cls,html=""){const c=$("#chat"),d=document.createElement("div");d.className=cls;d.innerHTML=html;c.append(d);c.scrollTop=c.scrollHeight;return d}
+function put(cls,html=""){const c=$("#chat"),d=document.createElement("div");d.className=cls;if(rawMode)d.dataset.raw="1";d.innerHTML=html;c.append(d);c.scrollTop=c.scrollHeight;return d}
 async function say_(text,id,pause=650){
   hurry=false;$$("#chat .msg").slice(0,-1).forEach(m=>m.classList.add("old"));
-  await type(put("msg"),text,id);await wait(pause*.55,id);
+  const el=put("msg");await wait(Math.min(900,350+String(text).length*8),id);await type(el,text,id);await wait(pause*.55,id);
 }
 function ask(options,id){
   return new Promise((resolve,reject)=>{
@@ -135,6 +135,50 @@ function kmk(cast,id){
       if(Object.keys(pick).length===3){const out=Object.fromEntries(acts.map(k=>[k,cast[pick[k]]]));setTimeout(()=>{if(id!==run)return;box.remove();put("me").textContent=acts.map(k=>`${k}: ${out[k].c}`).join(" · ");resolve(out)},500)}
     };
   });
+}
+
+/* ---------- the intro: pick and upload a list inside the chat ---------- */
+let fileWaiter=null;
+function settleFile(r){if(!fileWaiter)return false;const w=fileWaiter;fileWaiter=null;w.box.remove();w.resolve(r);return true}
+/* a real <label for="file"> so the file picker opens from the tap itself (iOS blocks it otherwise) */
+function askFile(kind,id){
+  return new Promise((resolve,reject)=>{
+    const box=put("replies",`<label class="reply" for="file">Upload ${kind} list</label><button class="reply" data-act="help">how do i export it?</button>`);
+    pickKind=kind;
+    const t=setInterval(()=>{if(id!==run){clearInterval(t);fileWaiter=null;reject(STOP)}},300);
+    fileWaiter={box,resolve:v=>{clearInterval(t);resolve(v)}};
+  });
+}
+async function intro(id){
+  rawMode=true;
+  const begin=()=>{rawMode=false;verdict=null;answers={};revealed=false;guess=null;go(S.findIndex(x=>x.id==="chat"))};
+  const upload=async kind=>{for(;;){
+    const r=await askFile(kind,id);
+    if(r.error){await say_(`${r.error}. try again`,id,300);continue}
+    put("me").textContent=r.got.map(g=>g.kind).join(" and ")+" list";return}};
+  if(D){
+    await say_("oh youre back\ni still have your list",id,300);
+    if(!await ask([["Roast it again"],["Import a different list"]],id))return begin();
+    LISTS={manga:null,anime:null};sampleOn=false;rebuild();persist();
+  }
+  await say_("hi im an ai that scans your MyAnimeList\nwhich would you like to import?",id,300);
+  let opts=[["Import Manga"],["Import Anime"],["how would you know whats good?"]],kind;
+  for(;;){
+    const i=await ask(opts,id);
+    if(i<2){kind=i?"anime":"manga";break}
+    await say_("i have seen every list on this site\nyours will not be the one that changes my mind",id,400);
+    await say_("now. which one?",id,200);opts=opts.slice(0,2);
+  }
+  await say_("can i see your stuff now?",id,300);
+  await upload(kind);
+  await say_(`got it. ${(LISTS.manga?.length||0)+(LISTS.anime?.length||0)} entries`,id,400);
+  const missing=!LISTS.manga?"manga":!LISTS.anime?"anime":null;
+  if(missing){
+    await say_(`want me to judge your ${missing} too?`,id,300);
+    if(!await ask([[`Add my ${missing} list`],[`Just the ${missing==="manga"?"anime":"manga"}`]],id))await upload(missing);
+  }
+  await say_("okay. lets begin",id,500);
+  begin();
 }
 
 /* ---------- the interview ---------- */
@@ -262,22 +306,11 @@ const hero=(n,label)=>`<div class="hero" data-count="${n}">${n}</div><p class="s
 const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
 let verdict=null,sample=null,guess=null,revealed=false,note="";
 
-const slot=k=>{const L=LISTS[k];return `<button class="slot${L?" on":""}" data-act="pick" data-kind="${k}"><b>${k} list</b><small>${L?`${L.length} loaded · tap to replace`:"tap to add"}</small></button>`};
-const startWords=()=>{
-  const have=LISTS.manga||LISTS.anime,ok=m=>m==="both"?LISTS.manga&&LISTS.anime:LISTS[m];
-  const pill=(m,l)=>`<button data-act="mode" data-mode="${m}" aria-pressed="${MODE===m&&!!have}" ${ok(m)?"":"disabled"}>${l}</button>`;
-  return `<div class="picker">${slot("manga")}${slot("anime")}</div>`+
-   `<div class="pills" role="group" aria-label="what to roast">${pill("manga","roast manga")}${pill("anime","roast anime")}${pill("both","both")}</div>`+
-   `<button class="btn solid" data-act="play" ${have?"":"disabled"}>roast me</button>`+
-   `<p class="sub" id="fileMsg" role="status" style="font-size:13px">${esc(note)||"your files are read on this device. you can pick both at once"}</p>`+
-   `<div class="row"><button class="link" data-act="help">how to export</button><button class="link" data-act="sample">try a sample</button></div>`;
-};
-
 const again=`<div class="row"><button class="btn" data-act="replay">play again</button></div>`;
 const S=[
 {id:"start",ch:"The Watch Issue",wait:1,talk:1,
- v:()=>`<div class="name">Your all time<br>in ${D?V().noun:"anime and manga"}</div><p class="sub">an ai is about to ruin your day</p>${galleryHTML()}`,
- w:startWords},
+ v:()=>`<div id="chat" role="group" aria-label="Chat with the importer"></div>`,
+ w:()=>galleryHTML()+`<div class="row"><button class="link" data-act="help">how to export</button><button class="link" data-act="sample">try a sample</button></div><p class="satire">your files are read on this device</p>`},
 {id:"chat",ch:"The interview",wait:1,talk:1,v:()=>`<div id="chat" role="group" aria-label="Chat with the judge"></div>`,w:()=>galleryHTML()+`<button class="link" data-act="skipchat">Skip the chat</button><p class="satire">tap the chat to hurry it up</p>`},
 {id:"judge",ch:"The verdict",wait:1,talk:1,v:()=>`<div class="body2" id="verdictBox"></div>`,w:()=>words("Hold on","The judge is typing.")},
 {id:"grades",ch:"The verdict",t:12,need:"grades",v:()=>`<div class="grid2">${["Finishing","Variety","Patience","Restraint"].map((n,i)=>{const g=verdict.grades[i]||{};return`<div>${n}<b>${esc(String(g.grade||"-").slice(0,3))}</b><small>${esc(String(g.reason||"").slice(0,70))}</small></div>`}).join("")}</div>`,w:()=>words(`Your <span>report card</span>`,"Four grades from the judge.",again)},
@@ -322,6 +355,8 @@ function render(animate=true){
   $("#visualZone").scrollTop=$("#wordsZone").scrollTop=0;
   drawBar();chrome();
   const quiet=e=>{if(e!==STOP)console.error(e)};
+  rawMode=false;
+  if(s.id==="start")intro(run).catch(quiet);
   if(s.id==="chat")interview(run).catch(quiet);
   if(s.id==="judge")writeUp(run).catch(quiet);
   if(!animate)return;
@@ -350,9 +385,7 @@ addEventListener("click",e=>{
   if(b.dataset.go)return go(+b.dataset.go);
   switch(b.dataset.act){
     case"play":verdict=null;answers={};revealed=false;guess=null;step(1);break;
-    case"pick":pickKind=b.dataset.kind;$("#file").value="";$("#file").click();break;
-    case"mode":MODE=b.dataset.mode;rebuild();persist();render(false);break;
-    case"sample":LISTS={manga:SAMPLE,anime:SAMPLE_ANIME};sampleOn=true;MODE="both";note="sample lists loaded";rebuild();persist();verdict=null;answers={};guess=null;revealed=false;go(0);break;
+    case"sample":LISTS={manga:SAMPLE,anime:SAMPLE_ANIME};sampleOn=true;MODE="both";note="sample lists loaded";rebuild();persist();verdict=null;answers={};guess=null;revealed=false;go(S.findIndex(x=>x.id==="chat"));break;
     case"skipchat":go(S.findIndex(x=>x.id==="judge"));break;
     case"next":step(1);break;
     case"retry":verdict=null;render(false);break;
@@ -366,12 +399,13 @@ $("#file").onchange=async e=>{
   msg("reading your list");
   const got=[];
   try{for(const f of fs){const r=await readExport(f);if(!r.rows.length)throw"there is nothing in that file";got.push(r)}}
-  catch(err){return msg(typeof err==="string"?err:"could not read that file")}
+  catch(err){const m=typeof err==="string"?err:"could not read that file";if(!settleFile({error:m}))msg(m);return}
   if(sampleOn){LISTS={manga:null,anime:null};sampleOn=false}
   for(const r of got)LISTS[r.kind]=r.rows;
   MODE=LISTS.manga&&LISTS.anime?"both":got[got.length-1].kind;
   note=got.map(r=>r.kind+" list loaded").join(" and ")+(got.length===1&&pickKind&&got[0].kind!==pickKind?`. that one was a ${got[0].kind} list so it went in the ${got[0].kind} slot`:"");
-  rebuild();persist();verdict=null;answers={};guess=null;revealed=false;go(0);
+  rebuild();persist();verdict=null;answers={};guess=null;revealed=false;
+  if(!settleFile({got}))go(0);
 };
 $("#pause").onclick=toggle;
 addEventListener("keydown",e=>{
