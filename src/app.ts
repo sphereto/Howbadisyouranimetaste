@@ -34,6 +34,7 @@ function rebuild(){
 }
 const persist=()=>saved.set({lists:LISTS,sample:sampleOn,mode:MODE});
 {const s=saved.get();if(s?.lists){LISTS=s.lists;sampleOn=!!s.sample;MODE=s.mode||MODE;rebuild()}}
+if(new URLSearchParams(location.search).has("sample")){LISTS={manga:SAMPLE,anime:SAMPLE_ANIME};sampleOn=true;MODE="both";rebuild()} /* ?sample loads the demo lists */
 /* ---------- house voice: lowercase, no punctuation ---------- */
 const clean=n=>{
   if(n.nodeType===3){if(n.parentElement?.closest(".addr,.site-bar,#landing,[data-raw],script,style"))return;const t=plain(n.data);if(t!==n.data)n.data=t}
@@ -308,9 +309,9 @@ let verdict=null,sample=null,guess=null,revealed=false,note="";
 
 const again=`<div class="row"><button class="btn" data-act="replay">play again</button></div>`;
 const S=[
-{id:"start",ch:"The Watch Issue",wait:1,talk:1,
+{id:"start",ch:"Dropped",wait:1,talk:1,
  v:()=>`<div id="chat" role="group" aria-label="Chat with the importer"></div>`,
- w:()=>galleryHTML()+`<div class="row"><button class="link" data-act="help">how to export</button><button class="link" data-act="sample">try a sample</button></div><p class="satire">your files are read on this device</p>`},
+ w:()=>""},
 {id:"chat",ch:"The interview",wait:1,talk:1,v:()=>`<div id="chat" role="group" aria-label="Chat with the judge"></div>`,w:()=>galleryHTML()+`<button class="link" data-act="skipchat">Skip the chat</button><p class="satire">tap the chat to hurry it up</p>`},
 {id:"judge",ch:"The verdict",wait:1,talk:1,v:()=>`<div class="body2" id="verdictBox"></div>`,w:()=>words("Hold on","The judge is typing.")},
 {id:"grades",ch:"The verdict",t:12,need:"grades",v:()=>`<div class="grid2">${["Finishing","Variety","Patience","Restraint"].map((n,i)=>{const g=verdict.grades[i]||{};return`<div>${n}<b>${esc(String(g.grade||"-").slice(0,3))}</b><small>${esc(String(g.reason||"").slice(0,70))}</small></div>`}).join("")}</div>`,w:()=>words(`Your <span>report card</span>`,"Four grades from the judge.",again)},
@@ -353,6 +354,8 @@ function render(animate=true){
   $("#chapter").textContent=s.ch+(cur&&s.id!=="recap"&&D.sample?" · sample":"");
   $("#visual").innerHTML=s.v();$("#words").innerHTML=s.w();
   $("#visualZone").scrollTop=$("#wordsZone").scrollTop=0;
+  document.body.classList.toggle("playing",s.id!=="start");
+  for(const el of [$("#visual"),$("#words")]){el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}
   drawBar();chrome();
   const quiet=e=>{if(e!==STOP)console.error(e)};
   rawMode=false;

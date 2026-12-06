@@ -41,7 +41,7 @@ export default async function handler(req: Req, res: Res) {
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "The Watch Issue (test)" },
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "Dropped (test)" },
         body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: "user", content: "reply with the single word ok" }] }),
         signal: AbortSignal.timeout(20000)
       });

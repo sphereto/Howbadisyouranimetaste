@@ -3,7 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Watch Issue</title>
+<title>Dropped: an AI roasts your anime and manga list</title>
+<meta name="description" content="Upload your MyAnimeList export and let a sarcastic AI roast your anime and manga taste. Satire for entertainment, 16+. Your file is read on your device.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="%SITE_URL%/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dropped">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How bad is your anime taste?">
+<meta property="og:description" content="Upload your MyAnimeList and let a sarcastic AI roast your anime and manga taste.">
+<meta property="og:url" content="%SITE_URL%/">
+<meta property="og:image" content="%SITE_URL%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How bad is your anime taste? Dropped, an AI that roasts your MyAnimeList.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How bad is your anime taste?">
+<meta name="twitter:description" content="Upload your MyAnimeList and let a sarcastic AI roast your anime and manga taste.">
+<meta name="twitter:image" content="%SITE_URL%/og.png">
+<meta name="twitter:image:alt" content="How bad is your anime taste? Dropped, an AI that roasts your MyAnimeList.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dropped","url":"%SITE_URL%/","description":"An AI that roasts your MyAnimeList anime and manga taste, for entertainment.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,200..500&display=swap">
 <link rel="stylesheet" href="/assets/app.css">
 <link rel="stylesheet" href="/assets/topbar.css">
@@ -26,7 +49,7 @@
 <div class="sr" id="sr" aria-live="polite"></div>
 <input type="file" id="file" class="sr" tabindex="-1" aria-label="Choose your manga or anime list export" multiple>
 <div id="app">
-  <header><div style="min-width:0"><div id="chapter"></div><div class="satire">16+ satire for entertainment only</div></div><div class="tools">
+  <header><div id="chapter" class="sr"></div><div class="tools">
     <button class="iconbtn" id="pause" aria-label="Pause"></button>
   </div></header>
   <div class="zone" id="visualZone"><div class="inner" id="visual"></div></div>

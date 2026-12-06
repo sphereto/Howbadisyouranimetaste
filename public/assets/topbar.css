@@ -9,3 +9,9 @@ body #app{flex:1;min-height:0;height:auto}
 .site-bar a:focus-visible{outline:2px solid #f4f3f0;outline-offset:3px;border-radius:3px}
 .site-bar .gh{display:inline-flex}
 .site-bar svg{width:14px;height:14px;fill:currentColor}
+/* lighter bar */
+:root{--bar:#f3f3ef}
+.site-bar{border-bottom:1px solid #e1e1dc;color:#85857f}
+.site-bar span a{color:#5d5d58;font-weight:500}
+.site-bar a:hover{color:#141413}
+.site-bar a:focus-visible{outline-color:#141413}

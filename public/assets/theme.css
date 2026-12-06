@@ -48,3 +48,13 @@ dialog::backdrop{background:rgba(20,20,19,.45)}
 .vig{background:radial-gradient(ellipse at 50% 45%,rgba(20,20,19,0) 55%,rgba(20,20,19,.07) 100%)}
 @media(prefers-reduced-motion:reduce){.msg,.msg:empty,.me,.replies{animation:none}}
 [data-raw],[data-raw] *{text-transform:none}
+/* v5: top-aligned chat, smooth scene changes, lighter bar, centred options */
+#chat>:first-child,.body2>:first-child{margin-top:0}
+#chat,.body2{scroll-behavior:smooth}
+.msg{min-height:30px}
+.reply{text-align:center}
+header .tools{margin-left:auto}
+#visual.in,#words.in{animation:fadein .4s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.playing .site-bar{display:none}
+@media(prefers-reduced-motion:reduce){#visual.in,#words.in{animation:none}#chat,.body2{scroll-behavior:auto}}
