@@ -36,7 +36,7 @@ const persist=()=>saved.set({lists:LISTS,sample:sampleOn,mode:MODE});
 {const s=saved.get();if(s?.lists){LISTS=s.lists;sampleOn=!!s.sample;MODE=s.mode||MODE;rebuild()}}
 /* ---------- house voice: lowercase, no punctuation ---------- */
 const clean=n=>{
-  if(n.nodeType===3){if(n.parentElement?.closest(".addr,.site-bar,script,style"))return;const t=plain(n.data);if(t!==n.data)n.data=t}
+  if(n.nodeType===3){if(n.parentElement?.closest(".addr,.site-bar,#landing,script,style"))return;const t=plain(n.data);if(t!==n.data)n.data=t}
   else n.childNodes?.forEach(clean);
 };
 new MutationObserver(ms=>ms.forEach(m=>m.type==="characterData"?clean(m.target):m.addedNodes.forEach(clean))).observe(document.body,{subtree:true,childList:true,characterData:true});
@@ -387,7 +387,8 @@ addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],
 /* ---------- age gate (self-declared, remembered for this tab only) ---------- */
 const tab={get(){try{return sessionStorage.getItem("age")}catch{return null}},set(v){try{sessionStorage.setItem("age",v)}catch{}}};
 let passed=tab.get()==="ok";
-if(!passed){$("#gate").hidden=false;$("#app").inert=true}
+if(!passed){$("#landing").hidden=false;$("#app").inert=true}
+$("#find").onclick=()=>{$("#landing").hidden=true;$("#gate").hidden=false;$("#adult").focus({preventScroll:true})};
 $("#adult").onclick=e=>{e.stopPropagation();passed=true;tab.set("ok");$("#gate").hidden=true;$("#app").inert=false;$('[data-act="play"]')?.focus({preventScroll:true})};
 
 /* ---------- loading ---------- */
