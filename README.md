@@ -46,7 +46,7 @@ Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token
 
 ## Bookshelf spines
 
-The landing page shows a shelf of placeholder spines. To use real covers, put the images in `public/spines/` and add `src: "/spines/your-file.jpg"` to an entry in `src/lib/spines.ts` (tall, narrow images work best). Only use art you have the rights to.
+The landing page shows a shelf of placeholder spines. To use real covers, put the images in `public/spines/` and add `src: "/spines/your-file.jpg"` to an entry in `src/lib/spines.ts` (tall and narrow, about 4:1; 120x480px JPG or WebP is plenty). Only use art you have the rights to.
 
 ## Notes
 
