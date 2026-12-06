@@ -49,3 +49,7 @@ Set `ADMIN_TOKEN` in Vercel, redeploy, open `/key-test.html` and enter the token
 - OpenRouter limits free models per account (reported as about 50 requests a day, about 1,000 once you have bought $10 of credit). A public site can burn through that fast.
 - The rate limit in `api/roast.ts` is per instance. Use Upstash or Vercel KV for a strict one.
 - Unlisted titles are never shown by name or sent to the AI; only a built-in list of well-known series is.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues as described in [SECURITY.md](SECURITY.md).
