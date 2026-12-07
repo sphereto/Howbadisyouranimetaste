@@ -10,7 +10,7 @@ import { VOCAB } from "./lib/vocab";
 import { buildPrompt, backup, stuckOn } from "./lib/prompt";
 import { normalizeRoast, whyFrom } from "./lib/verdict";
 import { askModel } from "./lib/ai";
-import { spinesHTML } from "./lib/spines";
+import { SPINES, spinesHTML } from "./lib/spines";
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -426,6 +426,7 @@ addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],
 const tab={get(){try{return sessionStorage.getItem("seen")}catch{return null}},set(v){try{sessionStorage.setItem("seen",v)}catch{}}};
 let entered=tab.get()==="ok";
 $("#spines").innerHTML=spinesHTML();
+$(".shelf").style.setProperty("--n",String(SPINES.length));
 if(!entered){$("#landing").hidden=false;$("#app").inert=true}
 $("#find").onclick=()=>{entered=true;tab.set("ok");$("#landing").hidden=true;$("#app").inert=false;intro(run).catch(e=>{if(e!==STOP)console.error(e)})};
 

@@ -1,20 +1,13 @@
 import { esc } from "./text";
 
-/** One book on the landing-page shelf. Add `src` (an image in /public/spines) to show a real cover; without it a plain placeholder spine is drawn. */
-export interface Spine { label: string; h: number; w: number; tone: "light" | "dark" | "hatch"; src?: string; lean?: boolean }
+/** A real book spine on the shelf. `ar` is image width / height, so the space is reserved before it loads. `hr` scales the height (books differ). `lean` tilts it against the book on its left. */
+export interface Spine { src: string; ar: number; hr: number; lean?: boolean }
 
 export const SPINES: Spine[] = [
-  { label: "VOL. 01", h: 168, w: 40, tone: "dark" },
-  { label: "VOL. 02", h: 150, w: 34, tone: "light" },
-  { label: "VOL. 03", h: 182, w: 46, tone: "hatch" },
-  { label: "VOL. 04", h: 158, w: 36, tone: "light" },
-  { label: "VOL. 05", h: 176, w: 42, tone: "dark" },
-  { label: "VOL. 06", h: 146, w: 32, tone: "hatch" },
-  { label: "VOL. 07", h: 170, w: 44, tone: "light" },
-  { label: "VOL. 08", h: 156, w: 38, tone: "dark", lean: true },
+  { src: "/spines/bakemonogatari-v1.jpg", ar: 0.0764, hr: 1 },
+  { src: "/spines/how-to-love-a-misfit-v2.jpg", ar: 0.0653, hr: 0.97, lean: true },
 ];
 
 export function spinesHTML(list: Spine[] = SPINES): string {
-  return list.map(s => `<li class="spine ${s.tone}${s.lean ? " lean" : ""}" style="--h:${s.h}px;--w:${s.w}px">${
-    s.src ? `<img src="${esc(s.src)}" alt="" loading="lazy">` : `<span>${esc(s.label)}</span>`}</li>`).join("");
+  return list.map(s => `<li class="spine${s.lean ? " lean" : ""}" style="--hr:${s.hr};--ar:${s.ar}"><img src="${esc(s.src)}" alt="" width="${Math.round(s.ar * 720)}" height="720"></li>`).join("");
 }
