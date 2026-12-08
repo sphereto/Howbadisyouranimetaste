@@ -36,22 +36,13 @@
 <div class="site-bar"><span class="warn">Satirical joke only</span><span class="credit"><span>Project by <a href="https://github.com/sphereto" target="_blank" rel="noopener">Sphereto</a></span><a class="gh" href="https://github.com/sphereto" target="_blank" rel="noopener" aria-label="Sphereto on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></span></div>
 <section id="landing" aria-labelledby="landT" hidden><h1 id="landT">How bad is your anime taste?</h1><p>Find out what your anime taste says about you.</p><button class="btn solid" id="find">Find Out</button><div class="shelf" aria-hidden="true"><ul class="spines" id="spines"></ul><div class="plank"><i class="top"></i><i class="front"></i></div><i class="wall-shadow"></i></div></section>
 <div class="vig" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
-<div id="loader" role="status"><i><b id="load"></b></i><p class="sub">Opening your shelf</p></div>
+<div id="loader" role="status"><p class="sub">Opening your shelf</p></div>
 <div class="sr" id="sr" aria-live="polite"></div>
-<input type="file" id="file" class="sr" tabindex="-1" aria-label="Choose your manga or anime list export" multiple>
+<input type="file" id="file" class="sr" tabindex="-1" aria-label="Choose your list export">
 <div id="app">
-  <header><div id="chapter" class="sr"></div><div class="tools">
-    <button class="iconbtn" id="pause" aria-label="Pause"></button>
-  </div></header>
   <div class="zone" id="visualZone"><div class="inner" id="visual"></div></div>
-  <div><nav id="bar" aria-label="Story progress"></nav><div id="hint" aria-live="polite"></div></div>
   <div class="zone" id="wordsZone"><div class="inner" id="words"></div></div>
 </div>
-<dialog id="help" aria-label="How to export"><h2>Export your list</h2><ol>
-<li>Sign in to MyAnimeList and open<br><span class="addr">https://myanimelist.net/panel.php?go=export</span></li>
-<li>Choose Anime List or Manga List and confirm. They export separately, so do it twice if you want both.</li><li>Download the .xml.gz file. No need to unzip it.</li></ol>
-<p class="sub" style="margin-bottom:18px">The file is read on this device. Only counts, your chat answers and a few well-known titles are sent to the AI that writes the roast. The roasts use strong language and are exaggerated comedy, not real opinions about anyone.</p>
-<form method="dialog"><button class="btn solid" style="width:100%">Got it</button></form></dialog>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>

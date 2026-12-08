@@ -2,8 +2,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": {
-    "api/roast.ts": { "maxDuration": 60 },
-    "api/test.ts": { "maxDuration": 60 }
+    "api/mal.ts": { "maxDuration": 30 },
+    "api/test.ts": { "maxDuration": 30 }
   },
   "headers": [
     { "source": "/key-test.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }

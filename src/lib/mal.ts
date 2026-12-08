@@ -19,8 +19,8 @@ export function parseMal(xml: string, Parser: new () => XmlParser = DOMParser as
   const num = (v: string) => Math.max(0, Math.min(1e5, Math.floor(+v) || 0));
   const status = (e: Element): Status => CODE[get(e, "my_status").toLowerCase()] || "R";
   const rows = items.slice(0, 10000).map((e): Row => kind === "anime"
-    ? [get(e, "series_title").slice(0, 300), status(e), num(get(e, "my_watched_episodes")), num(get(e, "series_episodes")), 0]
-    : [get(e, "manga_title").slice(0, 300), status(e), num(get(e, "my_read_chapters")), num(get(e, "manga_chapters")), num(get(e, "my_read_volumes"))]
+    ? [get(e, "series_title").slice(0, 300), status(e), num(get(e, "my_watched_episodes")), num(get(e, "series_episodes")), 0, "a", num(get(e, "series_animedb_id")), num(get(e, "my_score"))]
+    : [get(e, "manga_title").slice(0, 300), status(e), num(get(e, "my_read_chapters")), num(get(e, "manga_chapters")), num(get(e, "my_read_volumes")), "m", num(get(e, "manga_mangadb_id")), num(get(e, "my_score"))]
   ).filter(r => r[0]);
   return { kind, rows };
 }

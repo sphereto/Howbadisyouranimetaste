@@ -12,8 +12,6 @@ h1 span{color:var(--fg)}
 .pills{border:2px solid #000;border-radius:0;background:#fff;padding:0;gap:0}
 .pills button{border-radius:0;border-right:2px solid #000;background:#fff}.pills button:last-child{border-right:0}
 .pills button[aria-pressed=true]{background:#000;color:#fff}
-.iconbtn{border-radius:0;border:2px solid #000;background:#fff}
-#bar i,#loader i{border-radius:0;background:#e4e4e0}
 #loader{background:#fff}
 dialog{border:2px solid #000;border-radius:0;background:#fff;color:#141413;box-shadow:6px 6px 0 #000}
 dialog::backdrop{background:rgba(20,20,19,.45)}
@@ -53,10 +51,7 @@ dialog::backdrop{background:rgba(20,20,19,.45)}
 #chat,.body2{scroll-behavior:smooth}
 .msg{min-height:30px}
 .reply{text-align:center}
-header .tools{margin-left:auto}
-#visual.in,#words.in{animation:fadein .4s ease both}
-@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#visual.in,#words.in{animation:none}#chat,.body2{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){#chat,.body2{scroll-behavior:auto}.msg,.msg:empty,.me,.replies{animation:none}}
 /* v6: floating wall shelf with real spines */
 :root{--sh:clamp(140px,24vh,240px);--plank:min(94vw,calc(var(--n,2) * 78px + 170px))}
 #landing{padding-bottom:calc(var(--sh) + 96px)}
@@ -68,7 +63,14 @@ header .tools{margin-left:auto}
 .spine::before{content:"";position:absolute;z-index:-1;left:-3px;right:-5px;bottom:-5px;height:10px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(2px)}
 .spine.lean{margin-left:calc(var(--h) * .105);transform:rotate(-6deg);transform-origin:bottom left}
 .plank{position:relative;width:var(--plank)}
-.plank i{display:block;background-image:var(--g),url(/assets/wood.jpg);background-repeat:no-repeat}
-.plank .top{height:18px;--g:linear-gradient(rgba(255,255,255,.16),rgba(0,0,0,.1));background-size:100% 100%,1800px 300px;background-position:0 0,0 30%;clip-path:polygon(2.5% 0,97.5% 0,100% 100%,0 100%);filter:brightness(1.12)}
-.plank .front{height:26px;--g:linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.05) 40%,rgba(0,0,0,.3));background-size:100% 100%,1800px 300px;background-position:0 0,0 82%;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.4);border-radius:0 0 2px 2px}
-.wall-shadow{display:block;width:calc(var(--plank) + 40px);height:36px;margin-top:-6px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(20,20,19,.36),rgba(20,20,19,0) 72%);filter:blur(3px)}
+.plank i{display:block;background-image:var(--g),url(/assets/wood.jpg);background-repeat:no-repeat;background-size:100% 100%,1800px 300px}
+.plank .top{height:14px;--g:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 60%);background-position:0 0,0 20%;clip-path:polygon(1.5% 0,98.5% 0,100% 100%,0 100%)}
+.plank .front{height:20px;--g:linear-gradient(rgba(255,255,255,.06),rgba(0,0,0,.07) 55%,rgba(0,0,0,.2));background-position:0 0,0 70%;border-radius:0 0 3px 3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(90,60,25,.35)}
+.wall-shadow{display:block;width:calc(var(--plank) + 30px);height:28px;margin-top:-4px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(20,20,19,.26),rgba(20,20,19,0) 72%);filter:blur(3px)}
+/* v7: two-row layout (no header, no progress bar) and one sentence per line in the verdict */
+#app{grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);padding-top:6px}
+#app.talk{grid-template-rows:minmax(0,1fr) auto}
+.body2 p{white-space:pre-line}
+.scan .sh{margin-bottom:2px}
+#chat{padding-top:20px}
+.msg{text-wrap:pretty}
