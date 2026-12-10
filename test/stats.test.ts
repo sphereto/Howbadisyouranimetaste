@@ -40,3 +40,11 @@ test("keeps MAL ids and the user's scores on every entry", () => {
   const D = crunch([["X", "C", 5, 5, 0, "a", 1234, 9]]);
   assert.equal(D.all[0].id, 1234); assert.equal(D.all[0].score, 9);
 });
+
+test("dates become day numbers, junk dates are ignored, and the newest date is exposed", async () => {
+  const { dayNum } = await import("../src/lib/stats");
+  assert.equal(dayNum("1990-01-02")! - dayNum("1990-01-01")!, 1); assert.equal(dayNum("1970-01-02"), undefined); assert.equal(dayNum("0000-00-00"), undefined); assert.equal(dayNum("2021-13-01"), undefined); assert.equal(dayNum(undefined), undefined);
+  const D = crunch([["A", "C", 1, 1, 0, "a", 1, 0, { s: "2021-01-01", f: "2021-01-05", tg: 2, n: 1 }], ["B", "P", 0, 1]]);
+  assert.equal(D.all[0].finish! - D.all[0].start!, 4); assert.equal(D.all[0].tags, 2); assert.equal(D.all[0].times, 1);
+  assert.equal(D.dated, 1); assert.equal(D.latest, D.all[0].finish); assert.equal(crunch([["B", "P", 0, 1]]).latest, undefined);
+});

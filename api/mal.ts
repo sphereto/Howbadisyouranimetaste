@@ -7,7 +7,7 @@ import type { Req, Res } from "./_types";
 // Best-effort per-instance limiter. For a strict limit across instances use Upstash/Vercel KV.
 const hits = new Map<string, number[]>();
 function limited(ip: string) {
-  const now = Date.now(), win = 10 * 60 * 1000, max = Number(process.env.RATE_MAX) || 40;
+  const now = Date.now(), win = 10 * 60 * 1000, max = Number(process.env.RATE_MAX) || 80;
   const a = (hits.get(ip) || []).filter(t => now - t < win);
   a.push(now); hits.set(ip, a);
   if (hits.size > 5000) hits.clear();

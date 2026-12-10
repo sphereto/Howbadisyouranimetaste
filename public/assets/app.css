@@ -125,3 +125,18 @@ dialog ol{padding-left:1.3em;margin:0 0 18px;display:flex;flex-direction:column;
 .slot.on{border:1.5px solid var(--fg);background:var(--panel)}
 .pills button:disabled{opacity:.3}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* profile meters, rescue plan sections, and the head-to-head scoreboard */
+.meter{display:block;height:6px;border-radius:9px;background:var(--accent);margin-top:7px;transform-origin:left}
+.lh{width:100%;margin:12px 0 2px;text-align:left;color:var(--soft);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.board{display:flex;flex-direction:column;gap:6px;width:100%;flex:none}
+.board>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 14px;text-align:left;font-weight:600}
+.board .bh{background:none;color:var(--soft);font-size:13px;font-weight:700;padding-block:0}
+.board .bh span+span,.board b{text-align:center}
+.board b{font-variant-numeric:tabular-nums;color:var(--soft)}
+.board b.win{color:var(--accent)}
+.duelwrap{display:flex;flex-direction:column;gap:10px;width:100%}
+.duelwrap .board>div{padding:6px 12px}
+.duelwrap .body2{height:auto;overflow:visible;flex:none;gap:10px;padding-block:0}
+.duelwrap .body2>:first-child{margin-top:0}
+.duelwrap .body2 p{font-size:1rem;line-height:1.5}

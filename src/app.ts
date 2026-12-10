@@ -7,9 +7,11 @@ import { SAMPLE, SAMPLE_ANIME } from "./lib/samples";
 import { readExport } from "./lib/mal";
 import { crunch } from "./lib/stats";
 import { VOCAB } from "./lib/vocab";
-import { buildRoast, scanFlags, stuckOn } from "./lib/engine";
+import { buildRoast, delta, duel, scanFlags, stuckOn } from "./lib/engine";
 import { loadMeta, pickIds } from "./lib/meta";
 import { SPINES, spinesHTML } from "./lib/spines";
+import { buildScenes } from "./ui/scenes";
+import { words } from "./ui/views";
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -170,7 +172,8 @@ async function intro(id){
 
 /* ---------- the interview ---------- */
 let answers={};
-const fetchMeta=()=>loadMeta(KIND,pickIds(D)).then(m=>(META=m,m));
+/* batches fill META as they arrive, so giving up after the deadline still keeps whatever MyAnimeList had answered by then */
+const fetchMeta=()=>{META={};return loadMeta(KIND,pickIds(D),{into:META}).then(()=>META)};
 /* the scan: counts through your list, flashes real titles (unlisted ones stay blacked out), pins a flag each time it finds something, then asks MyAnimeList about your titles */
 async function scan(id,metaP){
   hurry=false;
@@ -194,7 +197,7 @@ async function scan(id,metaP){
     await wait(80,id);
   }
   cur.textContent="asking myanimelist";$(".sh span",box).textContent="looking up your titles";
-  const meta=await Promise.race([metaP,new Promise(r=>setTimeout(()=>r({}),9000))]);
+  const meta=await Promise.race([metaP,new Promise(r=>setTimeout(()=>r(META),12000))]);
   alive(id);
   const got=Object.keys(meta).length,asked=pickIds(D).length;
   const extra=asked?(got?[`myanimelist knew ${got} of ${asked} titles`,...scanFlags({D,meta,answers:{},v,kind:KIND,seed:0})]:["myanimelist did not answer so im going on instinct"]):[];
@@ -278,33 +281,40 @@ async function writeUp(id){
   const box=$("#verdictBox");
   if(!verdict){
     box.innerHTML='<p></p>';await type(box.firstChild,"{destroying|reviewing} you one sec",id);await wait(500,id);
-    verdict=buildRoast({D,meta:META,answers,v:V(),kind:KIND,seed:Math.floor(Math.random()*2**31)});
+    verdict=buildRoast({D,meta:META,answers,v:V(),kind:KIND,seed:Math.floor(Math.random()*2**31),now:Date.now()});
     alive(id);
   }
   const v=verdict;box.innerHTML="";hurry=false;
   for(const t of v.body){const p=document.createElement("p");box.append(p);await type(p,t,id,14);await wait(300,id)}
-  const more=visible().some(i=>i>cur);
-  $("#words").innerHTML=words(`<span class="vt">${esc(v.title)}</span>`,"",
-    `<div class="row">${more?`<button class="btn solid" data-act="next">see your report card</button>`:`<button class="btn solid" data-act="replay">play again</button>`}</div>`);
+  $("#words").innerHTML=words(`<span class="vt">${esc(v.title)}</span>`,"",navHTML());
 }
 
-/* ---------- scenes: a visual above, words below ---------- */
-/* ---------- scenes: every scene is a visual above the bar and words below it ---------- */
-const list=rows=>`<ol class="list">${rows.map(([n,t,s,v])=>`<li>${n===""?"":`<span class="n">${n}</span>`}<span class="t"><span class="clamp">${esc(t)}</span>${s?`<small>${esc(s)}</small>`:""}</span><span class="v">${v}</span></li>`).join("")}</ol>`;
-const words=(h,p,extra="")=>`<h1>${h}</h1><p class="sub">${p}</p>${extra}`;
-const bars=rows=>{const max=Math.max(1,...rows.map(r=>r[1]));return rows.map(([k,n])=>`<div class="gbar"><span>${esc(k)}</span><span><i class="grow-x" style="width:${n/max*100}%"></i></span><span>${n}</span></div>`).join("")};
-const hero=(n,label)=>`<div class="hero" data-count="${n}">${n}</div><p class="sub">${label}</p>`;
-const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
+/* a second list: a friend's (duel) or an older export of yours (delta). Everything stays on this device. */
+let second={phase:"idle"};
+async function writeVersus(id){
+  const box=$("#versusBox");if(!box||!second.result)return;
+  box.innerHTML="";hurry=false;
+  for(const t of second.result.body){const p=document.createElement("p");box.append(p);await type(p,t,id,14);p.scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"});await wait(300,id)}
+}
+async function compare(mode){
+  const s=second;if(!s.stats)return;
+  /* ask MyAnimeList about the second list's titles too, but never keep the person waiting long for it */
+  await Promise.race([loadMeta(KIND,pickIds(s.stats,60),{into:META}),new Promise(r=>setTimeout(r,4000))]);
+  const inp={a:D,b:s.stats,meta:META,kind:KIND,v:V(),seed:Math.floor(Math.random()*2**31)};
+  second={phase:"done",stats:s.stats,result:(mode==="duel"?duel:delta)(inp)};
+  render();
+}
+
+/* ---------- scenes: the registry lives in ./ui/scenes (typed and tested); this file only drives it ---------- */
 let verdict=null;
-const again=`<div class="row"><button class="btn" data-act="replay">play again</button></div>`;
-const after=()=>verdict?.picks?.length?`<div class="row"><button class="btn solid" data-act="next">${V().go} these next</button><button class="btn" data-act="replay">play again</button></div>`:again;
-const S=[
-{id:"start",wait:1,talk:1,v:()=>`<div id="chat" role="group" aria-label="Chat with the importer"></div>`,w:()=>""},
-{id:"chat",wait:1,talk:1,v:()=>`<div id="chat" role="group" aria-label="Chat with the judge"></div>`,w:()=>galleryHTML()+`<button class="link" data-act="skipchat">Skip the chat</button><p class="satire">tap the chat to hurry it up</p>`},
-{id:"judge",ch:"The verdict",wait:1,talk:1,v:()=>`<div class="body2" id="verdictBox"></div>`,w:()=>words("Hold on","The judge is typing.")},
-{id:"grades",wait:1,need:"grades",v:()=>`<div class="grid2">${["Finishing","Variety","Patience","Restraint"].map((n,i)=>{const g=verdict.grades[i]||{};return`<div>${n}<b>${esc(String(g.grade||"-").slice(0,3))}</b><small>${esc(String(g.reason||"").slice(0,70))}</small></div>`}).join("")}</div>`,w:()=>words(`Your <span>report card</span>`,"Four grades from the judge.",after())},
-{id:"picks",wait:1,need:"picks",v:()=>list(verdict.picks.map((p,i)=>[i+1,p.title,p.reason,""])),w:()=>words(`${V().go} these <span>next</span>`,`Chosen from your ${V().plan} pile.`,again)}
-];
+const S=buildScenes({roast:()=>verdict,vocab:V,gallery:galleryHTML,second:()=>second});
+/* the button row under a scene: where to go next, and a way out */
+function navHTML(){
+  const v=visible(),n=v[v.indexOf(cur)+1],judge=S[cur].id==="judge";
+  const next=n!==undefined?`<button class="btn solid" data-act="next">${esc(S[n].label)}</button>`:"";
+  const replay=!judge||n===undefined?`<button class="btn" data-act="replay">play again</button>`:"";
+  return `<div class="row">${next}${replay}</div>`;
+}
 
 /* ---------- spring (mass, tension, friction model) ---------- */
 let stops=[];
@@ -320,16 +330,17 @@ function spring(fn,{tension=130,friction=22,delay=0}={}){
 
 /* ---------- scenes ---------- */
 let cur=0;
-const visible=()=>S.map((s,i)=>i).filter(i=>D?(!S[i].need||verdict?.[S[i].need]?.length):i===0);
+const visible=()=>S.map((s,i)=>i).filter(i=>D?(!S[i].need||S[i].need(verdict)):i===0);
 function render(animate=true){
   const s=S[cur];stops.forEach(f=>f());stops=[];run++;hurry=false;G={x:G.x,speed:28,target:null};
   $("#app").classList.toggle("talk",!!s.talk);
-  $("#visual").innerHTML=s.v();$("#words").innerHTML=s.w();
+  $("#visual").innerHTML=s.v();$("#words").innerHTML=s.w()+(s.nav?navHTML():"");
   $("#visualZone").scrollTop=$("#wordsZone").scrollTop=0;
   rawMode=false;
   if(s.id==="start"&&entered)intro(run).catch(quiet);
   if(s.id==="chat")interview(run).catch(quiet);
   if(s.id==="judge")writeUp(run).catch(quiet);
+  if(s.id==="versus"&&second.phase==="done")writeVersus(run).catch(quiet);
   if(!animate)return;
   [$("#visual"),$("#words")].forEach((el,i)=>spring(p=>{el.style.opacity=Math.min(1,p);el.style.transform=p===1?"":`translateY(${(1-p)*18}px)`},{delay:i*140}));
   $$(".grow-x,.grow-y").forEach((el,i)=>spring(p=>el.style.transform=`scale${el.classList.contains("grow-x")?"X":"Y"}(${p})`,{delay:150+i*50}));
@@ -344,7 +355,8 @@ addEventListener("click",e=>{
   switch(b.dataset.act){
     case"skipchat":go(S.findIndex(x=>x.id==="judge"));break;
     case"next":step(1);break;
-    case"replay":verdict=null;answers={};D=null;META={};sampleOn=false;go(0);break;
+    case"duel":case"delta":compare(b.dataset.act).catch(quiet);break;
+    case"replay":verdict=null;answers={};D=null;META={};second={phase:"idle"};sampleOn=false;go(0);break;
   }
 });
 $("#file").onchange=async e=>{
@@ -354,6 +366,16 @@ $("#file").onchange=async e=>{
     KIND=r.kind;sampleOn=false;META={};useList(r.rows);verdict=null;answers={};
     settleFile({got:[r]});
   }catch(err){settleFile({error:typeof err==="string"?err:"could not read that file"})}
+};
+
+$("#file2").onchange=async e=>{
+  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+  try{
+    const r=await readExport(f);if(!r.rows.length)throw"there is nothing in that file";
+    if(r.kind!==KIND)throw`that is ${r.kind==="manga"?"a manga":"an anime"} list and the first one was ${KIND==="manga"?"manga":"anime"}`;
+    second={phase:"loaded",stats:crunch(r.rows)};
+  }catch(err){second={phase:"error",msg:typeof err==="string"?err:"could not read that file"}}
+  render(false);
 };
 
 /* ---------- landing: Find Out starts the chat ---------- */
